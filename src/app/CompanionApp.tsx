@@ -182,12 +182,12 @@ function CompanionAppInner({ apiBaseUrl }: { apiBaseUrl: string }) {
       if (dashboardToken || agentToken) {
         try {
           const staffSession = dashboardToken
-            ? await apiClient.createStaffSession(dashboardToken, moduleToken || undefined)
+            ? await apiClient.createStaffSession(dashboardToken, moduleToken || undefined, params.get('university_id') || undefined)
             : await apiClient.createSessionFromAgentToken(agentToken);
-          stripParams(['auth_token', 'professor_agent_token']);
+          stripParams(['auth_token', 'professor_agent_token', 'university_id']);
           if (!cancelled) await handleSession(staffSession);
         } catch {
-          stripParams(['auth_token', 'professor_agent_token']);
+          stripParams(['auth_token', 'professor_agent_token', 'university_id']);
           if (!cancelled) setBootState('gate');
         }
         return;

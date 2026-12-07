@@ -1250,8 +1250,11 @@ export class WidgetAPIClient {
    * Staff entry from the dashboard: trade the dashboard JWT for a staff widget
    * session (optionally opening a module, for test mode).
    */
-  async createStaffSession(dashboardToken: string, moduleToken?: string): Promise<WidgetSession> {
-    const qs = moduleToken ? `?module_token=${encodeURIComponent(moduleToken)}` : '';
+  async createStaffSession(dashboardToken: string, moduleToken?: string, universityId?: string): Promise<WidgetSession> {
+    const q = new URLSearchParams();
+    if (moduleToken) q.set('module_token', moduleToken);
+    else if (universityId && /^\d+$/.test(universityId)) q.set('university_id', universityId);
+    const qs = q.toString() ? `?${q.toString()}` : '';
     const response = await robustFetch(`${this.baseUrl}/api/widget/session/staff${qs}`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${dashboardToken}` },

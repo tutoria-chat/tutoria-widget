@@ -6,7 +6,7 @@
  *  - Modo teste: the student widget exactly as students see it, as a "fake student"
  *    (nothing counts toward stats; 100 chat messages per month).
  */
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Bot, FlaskConical } from 'lucide-react';
 import Shell, { type PanelKey } from './Shell';
 import { useApp } from './AppContext';
@@ -39,6 +39,8 @@ export default function StaffShell(props: Props) {
   const [testMounted, setTestMounted] = useState(mode === 'test');
   const [agent, setAgent] = useState<ProfessorContext | null>(null);
   const [usage, setUsage] = useState<TestModeUsage | null>(null);
+  const endSessionRef = useRef(endSession);
+  endSessionRef.current = endSession;
 
   useEffect(() => {
     let cancelled = false;
@@ -50,12 +52,12 @@ export default function StaffShell(props: Props) {
         setUsage(ctx.test_mode);
       })
       .catch((err: Error) => {
-        if (!cancelled && /_401\b/.test(err.message)) endSession();
+        if (!cancelled && /_401\b/.test(err.message)) endSessionRef.current();
       });
     return () => {
       cancelled = true;
     };
-  }, [endSession]);
+  }, []);
 
   const refreshUsage = useCallback(() => {
     apiClient.getStaffUsage().then(setUsage).catch(() => {});
