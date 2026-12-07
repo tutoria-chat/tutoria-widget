@@ -50,6 +50,20 @@ function appendLearningFields(
 }
 
 /**
+ * FastAPI `detail` as text: a string as-is, or the `code` of a structured
+ * detail ({code, message}) so callers can match it (e.g. "exam_in_progress").
+ */
+function detailText(detail: unknown): string {
+  if (typeof detail === 'string') return detail;
+  if (detail && typeof detail === 'object') {
+    const d = detail as { code?: unknown; message?: unknown };
+    if (typeof d.code === 'string') return d.code;
+    if (typeof d.message === 'string') return d.message;
+  }
+  return '';
+}
+
+/**
  * Calculate exponential backoff delay
  */
 function getRetryDelay(attempt: number, config: RetryConfig): number {
@@ -450,7 +464,106 @@ export interface SessionContext {
     files: boolean;
     quizzes: boolean;
     assignments: boolean;
+    /** Provas (graded exams) — university has the module contracted. */
+    exams?: boolean;
   };
+}
+
+// ─── Provas (graded exams) ───────────────────────────────────────────────
+
+export type ExamStatus = 'upcoming' | 'open' | 'closed';
+
+export interface ExamListItem {
+  id: number;
+  title: string;
+  instructions: string | null;
+  status: ExamStatus;
+  opens_at: string | null;
+  closes_at: string | null;
+  time_limit_minutes: number | null;
+  max_attempts: number;
+  attempts_used: number;
+  question_count: number;
+  total_points: number;
+  active_attempt: { id: number; deadline_at: string | null; remaining_seconds: number | null } | null;
+  last_submitted_at: string | null;
+  can_start: boolean;
+}
+
+export interface ExamListResponse {
+  server_time: string;
+  exams: ExamListItem[];
+}
+
+export interface ExamQuestionPayload {
+  id: number;
+  number: number;
+  type: 'multiple_choice' | 'open';
+  text: string;
+  points: number;
+  /** Display order; `index` is the ORIGINAL option index (what the server stores). */
+  options: Array<{ index: number; text: string }> | null;
+  answer: { selected_option_index: number | null; text: string | null } | null;
+}
+
+export interface ExamAttemptPayload {
+  attempt_id: number | null;
+  attempt_number: number | null;
+  deadline_at: string | null;
+  remaining_seconds: number | null;
+  server_time: string;
+  session_nonce: string | null;
+  /** Staff preview: read-only, no attempt row, every write is refused. */
+  preview: boolean;
+  exam: { id: number; title: string; instructions: string | null; total_points: number };
+  questions: ExamQuestionPayload[];
+}
+
+export type ExamIntegrityEventType =
+  | 'left_page'
+  | 'paste'
+  | 'copy_blocked'
+  | 'context_menu_blocked'
+  | 'keyless_input'
+  | 'fullscreen_exit'
+  | 'ai_extension';
+
+export interface ExamIntegrityEvent {
+  type: ExamIntegrityEventType;
+  question_id?: number;
+  chars?: number;
+  duration_ms?: number;
+  detail?: string;
+  occurred_at: string;
+}
+
+/**
+ * Error from an exam endpoint, keeping the HTTP status and the server's
+ * `detail.code` (invalid_pin, pin_locked, session_moved, …). status 0 = the
+ * request never reached the server (offline, timeout).
+ */
+export class ExamApiError extends Error {
+  status: number;
+  code: string | null;
+  detail: Record<string, any>;
+
+  constructor(status: number, code: string | null, detail: Record<string, any>, message?: string) {
+    super(message || code || `Request failed: ${status}`);
+    this.name = 'ExamApiError';
+    this.status = status;
+    this.code = code;
+    this.detail = detail;
+  }
+}
+
+/**
+ * True when a request was refused because the student is in the middle of a
+ * Prova (423 exam_in_progress: the tutor, quizzes, flashcards and files pause).
+ */
+export function isExamInProgressError(error: unknown): boolean {
+  if (error instanceof ExamApiError) return error.code === 'exam_in_progress';
+  const message = error instanceof Error ? error.message : String(error ?? '');
+  return message.includes('exam_in_progress') || /\b423\b/.test(message);
 }
 
 export class WidgetAPIClient {
@@ -1576,7 +1689,7 @@ export class WidgetAPIClient {
     });
     if (!response.ok) {
       const err = await response.json().catch(() => ({ detail: 'Failed to submit work' }));
-      throw new Error(err.detail || 'Failed to submit work');
+      throw new Error(detailText(err.detail) || 'Failed to submit work');
     }
     return response.json();
   }
@@ -1629,9 +1742,137 @@ export class WidgetAPIClient {
     });
     if (!response.ok) {
       const err = await response.json().catch(() => ({ detail: 'Failed to get feedback' }));
-      throw new Error(err.detail || 'Failed to get feedback');
+      throw new Error(detailText(err.detail) || 'Failed to get feedback');
     }
     return response.json();
+  }
+
+  // ─── Provas (graded exams) ───────────────────────────────────────────────
+
+  /**
+   * Exam calls: session JWT + optional X-Exam-Token, errors keep status and
+   * `detail.code`. Plain fetch (no automatic retries — the exam view decides
+   * what to retry) so `keepalive` works for the pagehide flush.
+   */
+  private async examJson<T>(
+    path: string,
+    moduleToken: string,
+    moduleId: number | undefined,
+    init: { method?: string; body?: unknown; examToken?: string | null; keepalive?: boolean; timeout?: number } = {},
+  ): Promise<T> {
+    const sep = path.includes('?') ? '&' : '?';
+    const url = `${this.baseUrl}${path}${sep}module_token=${encodeURIComponent(moduleToken)}${this.moduleParam(moduleId)}`;
+    const headers: Record<string, string> = { ...this.sessionHeaders() };
+    if (init.body !== undefined) headers['Content-Type'] = 'application/json';
+    if (init.examToken) headers['X-Exam-Token'] = init.examToken;
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), init.timeout ?? 20000);
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        method: init.method || 'GET',
+        headers,
+        body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+        keepalive: init.keepalive,
+        signal: controller.signal,
+      });
+    } catch (err: any) {
+      throw new ExamApiError(0, 'network', {}, err?.message || 'network');
+    } finally {
+      clearTimeout(timer);
+    }
+
+    if (!response.ok) {
+      let parsed: any = null;
+      try {
+        parsed = await response.json();
+      } catch {
+        /* non-JSON error body */
+      }
+      // FastAPI: {"detail": {...}} or {"detail": "text"}; tolerate a bare {code}.
+      const raw = parsed && typeof parsed === 'object' ? (parsed.detail ?? parsed) : null;
+      const detail: Record<string, any> =
+        raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : { message: typeof raw === 'string' ? raw : '' };
+      let code: string | null = typeof detail.code === 'string' ? detail.code : null;
+      if (!code && response.status === 401) code = 'SESSION_EXPIRED';
+      throw new ExamApiError(response.status, code, detail, typeof detail.message === 'string' ? detail.message : undefined);
+    }
+    if (response.status === 204) return undefined as T;
+    return response.json();
+  }
+
+  async listExams(moduleToken: string, moduleId?: number): Promise<ExamListResponse> {
+    return this.examJson('/api/widget/exams', moduleToken, moduleId);
+  }
+
+  async verifyExamPin(
+    moduleToken: string,
+    moduleId: number | undefined,
+    examId: number,
+    pin: string,
+  ): Promise<{ exam_token: string; expires_in: number }> {
+    return this.examJson(`/api/widget/exams/${examId}/pin`, moduleToken, moduleId, { method: 'POST', body: { pin } });
+  }
+
+  async startExam(
+    moduleToken: string,
+    moduleId: number | undefined,
+    examId: number,
+    examToken: string | null,
+  ): Promise<ExamAttemptPayload> {
+    const clientInfo = typeof navigator !== 'undefined' ? navigator.userAgent.slice(0, 500) : undefined;
+    return this.examJson(`/api/widget/exams/${examId}/start`, moduleToken, moduleId, {
+      method: 'POST',
+      body: { acknowledged: true, client_info: clientInfo },
+      examToken,
+    });
+  }
+
+  async saveExamAnswer(
+    moduleToken: string,
+    moduleId: number | undefined,
+    examToken: string,
+    attemptId: number,
+    questionId: number,
+    body: { session_nonce: string; selected_option_index?: number | null; text?: string | null },
+  ): Promise<{ saved_at: string; remaining_seconds: number | null }> {
+    return this.examJson(`/api/widget/exams/attempts/${attemptId}/answers/${questionId}`, moduleToken, moduleId, {
+      method: 'PUT',
+      body,
+      examToken,
+    });
+  }
+
+  async sendExamEvents(
+    moduleToken: string,
+    moduleId: number | undefined,
+    examToken: string,
+    attemptId: number,
+    body: { session_nonce: string; events: ExamIntegrityEvent[] },
+    keepalive = false,
+  ): Promise<{ remaining_seconds: number | null; status: string }> {
+    return this.examJson(`/api/widget/exams/attempts/${attemptId}/events`, moduleToken, moduleId, {
+      method: 'POST',
+      body,
+      examToken,
+      keepalive,
+    });
+  }
+
+  async submitExam(
+    moduleToken: string,
+    moduleId: number | undefined,
+    examToken: string,
+    attemptId: number,
+    sessionNonce: string,
+  ): Promise<{ status: string; submitted_at: string }> {
+    return this.examJson(`/api/widget/exams/attempts/${attemptId}/submit`, moduleToken, moduleId, {
+      method: 'POST',
+      body: { session_nonce: sessionNonce },
+      examToken,
+      keepalive: true,
+    });
   }
 
   async healthCheck(): Promise<boolean> {

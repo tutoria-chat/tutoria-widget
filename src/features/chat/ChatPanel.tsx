@@ -13,7 +13,7 @@ import rehypeHighlight from 'rehype-highlight';
 import { Check, History, Loader2, Mic, SendHorizontal, SlidersHorizontal, Sparkles, Square, SquarePen, Volume2, X } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Textarea } from '../../components/ui/textarea';
-import { apiClient } from '../../lib/api-client';
+import { apiClient, isExamInProgressError } from '../../lib/api-client';
 import { useApp } from '../../app/AppContext';
 import { useResponsive } from '../../app/ResponsiveContext';
 import { useI18n, useTranslations } from '../../i18n';
@@ -278,7 +278,10 @@ export default function ChatPanel({ streaming, onOpenLearningSettings }: ChatPan
     } catch (err: any) {
       const message: string = err?.message || '';
       let friendly = t('errorGeneric');
-      if (message.includes('SESSION_EXPIRED') || message.includes('401')) {
+      if (isExamInProgressError(err)) {
+        // 423: a Prova is running for this student — the tutor is paused.
+        friendly = t('errorExamInProgress');
+      } else if (message.includes('SESSION_EXPIRED') || message.includes('401')) {
         friendly = t('errorSession');
         endSession();
       } else if (message.includes('429') || message.toLowerCase().includes('too many')) {

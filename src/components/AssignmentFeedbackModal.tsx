@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { X, ClipboardList, Upload, Loader2, Calendar, ArrowLeft } from 'lucide-react';
-import { apiClient } from '@/lib/api-client';
+import { apiClient, isExamInProgressError } from '@/lib/api-client';
 import { useTranslations } from '@/i18n';
 import { useDialog } from '@/hooks/useDialog';
 import { useLearningProfile } from '@/hooks/useLearningProfile';
@@ -137,7 +137,11 @@ export default function AssignmentFeedbackModal({
       onFeedbackReceived(result.response, result.conversation_id);
       onClose();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : t('submitError');
+      const msg = isExamInProgressError(err)
+        ? t('examInProgress')
+        : err instanceof Error
+          ? err.message
+          : t('submitError');
       setErrorMsg(msg);
       setStep('upload');
     }
