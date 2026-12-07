@@ -61,6 +61,8 @@ interface ShellProps {
   onThemeChange: (theme: Theme) => void;
   initialPanel?: PanelKey;
   urlColors: { button?: string; userMessage?: string; agentMessage?: string };
+  /** The staff shell shows its own mode bar (agent / test mode) above this one. */
+  hideStaffBanner?: boolean;
 }
 
 function isValidHexColor(value: string): string {
@@ -89,6 +91,7 @@ export default function Shell({
   onThemeChange,
   initialPanel,
   urlColors,
+  hideStaffBanner,
 }: ShellProps) {
   const t = useTranslations('shell');
   const { moduleToken, session, context, activeModuleId, activeCourse, switchModule } = useApp();
@@ -259,7 +262,7 @@ export default function Shell({
       </style>
 
       {/* Staff test-mode banner: nothing done here counts toward student stats */}
-      {session.is_staff && (
+      {session.is_staff && !hideStaffBanner && (
         <div
           className={`flex items-center gap-2 border-b border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 ${
             compact ? 'px-3 py-1 text-[0.6875rem]' : 'px-5 py-1.5 text-xs'

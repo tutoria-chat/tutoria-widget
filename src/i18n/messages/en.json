@@ -375,7 +375,8 @@
     "errorGeneric": "Could not send your message. Please try again.",
     "errorRateLimit": "Too many questions! Wait a moment and try again.",
     "errorSession": "Your session expired. Reload the page and verify your student ID.",
-    "errorExamInProgress": "During the exam, the tutor is paused. It's back as soon as you submit the exam."
+    "errorExamInProgress": "During the exam, the tutor is paused. It's back as soon as you submit the exam.",
+    "errorStaffTestLimit": "You have used this month's 100 test-mode messages. The professor agent is still available."
   },
   "quizzes": {
     "title": "Practice Quizzes",
@@ -706,5 +707,48 @@
     "movedText": "This exam was opened on another device/tab. To continue here, go back to the exams and tap Continue.",
     "unavailableTitle": "Exam unavailable",
     "unavailableText": "This exam is no longer available."
+  },
+  "staff": {
+    "modeLabel": "Widget mode",
+    "agentTab": "Professor agent",
+    "testTab": "Test mode (student)",
+    "agentHint": "Only you see this agent. Students have no access.",
+    "testHint": "You are seeing the widget as a student. Nothing counts toward the statistics.",
+    "testUsage": "Test mode · {used} of {limit} messages this month · not counted in the statistics",
+    "testUnavailable": "Test mode needs a course with an active module."
+  },
+  "professor": {
+    "title": "Professor agent",
+    "subtitle": "Improve your classes using the materials and what the class asks",
+    "courseLabel": "Course",
+    "moduleLabel": "Module",
+    "allCourses": "All courses",
+    "wholeCourse": "Whole course",
+    "searchCourse": "Search course…",
+    "searchModule": "Search module…",
+    "noMatches": "Nothing found",
+    "newConversation": "New conversation",
+    "emptyTitle": "How can I help with your classes?",
+    "emptyAll": "Pick a course so I can read the class data, or ask something general.",
+    "emptyCourse": "I am looking at {course}: materials, student questions, quizzes, assignments and exams from the last 30 days.",
+    "noCourses": "You have no courses assigned yet. I can still help with planning, materials and keeping up with your field.",
+    "privacyNote": "Class data reaches the agent aggregated and without student names.",
+    "placeholder": "Ask your agent…",
+    "send": "Send",
+    "thinking": "Analyzing…",
+    "errorGeneric": "I could not answer right now. Please try again in a moment.",
+    "errorPartial": "The answer was interrupted. Try again if you need the rest.",
+    "errorForbidden": "You do not have access to this course.",
+    "errorNoModules": "Your institution has no active modules to configure the agent yet.",
+    "suggest": {
+      "questions": "What do my students ask the most?",
+      "struggles": "Where is the class struggling the most?",
+      "materials": "How can I improve the materials of this course?",
+      "activity": "Suggest an activity for the next class",
+      "tutor": "How should I tune the Learning Support Center for this course?",
+      "overview": "Summarize how my courses are going",
+      "update": "What is new in my field that I could bring to class?",
+      "feedback": "Help me give the class good feedback"
+    }
   }
 }
