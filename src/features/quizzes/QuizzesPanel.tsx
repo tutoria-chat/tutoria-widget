@@ -5,7 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { Brain, Loader2 } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import QuizModal from '../../components/QuizModal';
-import { apiClient } from '../../lib/api-client';
+import { apiClient, isExamInProgressError } from '../../lib/api-client';
 import { useApp } from '../../app/AppContext';
 import { useTranslations } from '../../i18n';
 
@@ -37,8 +37,8 @@ export default function QuizzesPanel({ onOpenChat }: { onOpenChat: () => void })
       .then((data) => {
         if (!cancelled) setAvailableDifficulties(data.available_difficulties || []);
       })
-      .catch(() => {
-        if (!cancelled) setError(t('loadError'));
+      .catch((err) => {
+        if (!cancelled) setError(isExamInProgressError(err) ? t('examInProgress') : t('loadError'));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -61,9 +61,9 @@ export default function QuizzesPanel({ onOpenChat }: { onOpenChat: () => void })
         moduleId: moduleIdParam,
       });
       setQuizQuestions(data.quizzes || []);
-    } catch {
+    } catch (err) {
       setShowModal(false);
-      setError(t('loadError'));
+      setError(isExamInProgressError(err) ? t('examInProgress') : t('loadError'));
     } finally {
       setQuizLoading(false);
     }

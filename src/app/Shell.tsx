@@ -7,6 +7,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Brain,
   CalendarCheck,
+  ClipboardCheck,
   ClipboardList,
   FolderOpen,
   Home as HomeIcon,
@@ -34,12 +35,14 @@ import FlashcardsPanel from '../features/flashcards/FlashcardsPanel';
 import ProgressPanel from '../features/progress/ProgressPanel';
 import EnemPanel from '../features/enem/EnemPanel';
 import TitlesPanel from '../features/titles/TitlesPanel';
+import ProvasPanel from '../features/provas/ProvasPanel';
 import TitleWatcher from '../features/gamification/TitleWatcher';
 
 type Theme = 'light' | 'dark' | 'system';
 export type PanelKey =
   | 'home'
   | 'chat'
+  | 'provas'
   | 'plan'
   | 'flashcards'
   | 'enem'
@@ -131,6 +134,9 @@ export default function Shell({
     if (context.features.chat) {
       items.push({ key: 'chat', label: t('nav.chat'), icon: <MessageCircle className="w-5 h-5" /> });
     }
+    if (context.features.exams) {
+      items.push({ key: 'provas', label: t('nav.provas'), icon: <ClipboardCheck className="w-5 h-5" /> });
+    }
     items.push({ key: 'plan', label: t('nav.plan'), icon: <CalendarCheck className="w-5 h-5" /> });
     items.push({ key: 'flashcards', label: t('nav.flashcards'), icon: <Layers className="w-5 h-5" /> });
     if (enableEnem) {
@@ -163,6 +169,31 @@ export default function Shell({
     setSettingsFocus('learning');
     setActivePanel('settings');
   };
+
+  // A running Prova takes over the whole widget: header (module switch) and
+  // navigation are hidden until it is submitted, expires or moves elsewhere.
+  // The panel tree keeps its position so the exam never remounts.
+  const [examActive, setExamActive] = useState(false);
+
+  // An attempt already in progress (e.g. after a reload) opens the Provas tab.
+  useEffect(() => {
+    if (!context.features.exams) return;
+    let cancelled = false;
+    const isDefault = activeModuleId === session.default_module_id;
+    apiClient
+      .listExams(moduleToken, isDefault ? undefined : activeModuleId)
+      .then((res) => {
+        if (!cancelled && res.exams.some((e) => e.active_attempt)) setActivePanel('provas');
+      })
+      .catch(() => {
+        /* the Provas tab shows its own errors */
+      });
+    return () => {
+      cancelled = true;
+    };
+    // Once per session/module context, not on every module switch.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [context.features.exams, moduleToken]);
 
   // Compact nav: keep only Home + Chat + a "More" toggle on the bar; the rest
   // appear on a second line when expanded, so nothing ever needs to scroll.
@@ -241,6 +272,7 @@ export default function Shell({
       )}
 
       {/* Top bar: avatar + greeting + module selector */}
+      {!examActive && (
       <header
         className={`flex items-center justify-between gap-2 border-b border-border/60 ${
           compact ? 'px-3 py-2' : 'px-5 py-3.5 sm:gap-3'
@@ -285,10 +317,12 @@ export default function Shell({
           ))}
         </select>
       </header>
+      )}
 
       {/* Body: side nav + active panel */}
       <div className="flex min-h-0 flex-1 overflow-hidden max-sm:flex-col-reverse">
         {/* Desktop: full labelled sidebar. */}
+        {!examActive && (
         <nav
           className="hidden shrink-0 sm:flex sm:w-56 sm:flex-col sm:gap-1.5 sm:overflow-y-auto sm:overflow-x-hidden sm:border-r sm:border-border/60 sm:bg-sidebar sm:p-3"
           aria-label="Features"
@@ -325,6 +359,7 @@ export default function Shell({
             <p className="truncate text-[10px] text-muted-foreground">{session.university_name}</p>
           </div>
         </nav>
+        )}
 
         {/*
           Compact (small embeds / mobile): a fixed bottom bar showing only Home,
@@ -332,6 +367,7 @@ export default function Shell({
           with no horizontal scrolling. Tapping More reveals the remaining
           features on a second line above; picking one collapses the bar again.
         */}
+        {!examActive && (
         <nav
           className="flex flex-col gap-1 border-t border-border/60 p-2 sm:hidden"
           aria-label="Features"
@@ -362,6 +398,7 @@ export default function Shell({
             )}
           </div>
         </nav>
+        )}
 
         <main className="flex-1 overflow-hidden">
           {/* Single document-level heading so each panel's <h2> has a parent.
@@ -376,6 +413,7 @@ export default function Shell({
             )}
             {activePanel === 'flashcards' && <FlashcardsPanel key={`fc-${activeModuleId}`} />}
             {activePanel === 'enem' && <EnemPanel area={enemArea} />}
+            {activePanel === 'provas' && <ProvasPanel onExamActiveChange={setExamActive} />}
             {activePanel === 'chat' && (
               <ChatPanel
                 key={`chat-${activeModuleId}`}

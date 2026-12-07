@@ -4,7 +4,7 @@
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, CalendarClock, CheckCircle2, ChevronLeft, ChevronRight, Layers, Loader2, RotateCcw, Sparkles } from 'lucide-react';
-import { apiClient, type FlashcardDto, type DueFlashcard, type ReviewGrade } from '../../lib/api-client';
+import { apiClient, isExamInProgressError, type FlashcardDto, type DueFlashcard, type ReviewGrade } from '../../lib/api-client';
 import { useApp } from '../../app/AppContext';
 import { useTranslations } from '../../i18n';
 
@@ -35,6 +35,8 @@ export default function FlashcardsPanel() {
   const [reviewFlipped, setReviewFlipped] = useState(false);
   const [reviewDone, setReviewDone] = useState(false);
   const [grading, setGrading] = useState(false);
+  // 423 exam_in_progress: a Prova is running, so study tools are paused.
+  const [examLocked, setExamLocked] = useState(false);
 
   const isDefault = activeModuleId === session.default_module_id;
   const moduleParam = isDefault ? undefined : activeModuleId;
@@ -100,7 +102,8 @@ export default function FlashcardsPanel() {
       setFlipped(false);
       setStatus(result.status === 'ready' ? 'ready' : result.status);
       return result.status;
-    } catch {
+    } catch (err) {
+      setExamLocked(isExamInProgressError(err));
       setStatus('error');
       return 'error';
     }
@@ -207,7 +210,7 @@ export default function FlashcardsPanel() {
         )}
 
         {status === 'error' && (
-          <p className="text-sm text-destructive">{t('loadError')}</p>
+          <p className="text-sm text-destructive">{examLocked ? t('examInProgress') : t('loadError')}</p>
         )}
 
         {status === 'ready' && mode === 'browse' && card && (

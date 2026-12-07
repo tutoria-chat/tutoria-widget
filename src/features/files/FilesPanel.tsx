@@ -7,7 +7,7 @@
 import React, { useEffect, useState } from 'react';
 import { Download, FileText, Loader2 } from 'lucide-react';
 import { Button } from '../../components/ui/button';
-import { apiClient, robustFetch } from '../../lib/api-client';
+import { apiClient, isExamInProgressError, robustFetch } from '../../lib/api-client';
 import { useApp } from '../../app/AppContext';
 import { useTranslations } from '../../i18n';
 
@@ -40,8 +40,8 @@ export default function FilesPanel({ apiBaseUrl }: { apiBaseUrl: string }) {
       .then((data) => {
         if (!cancelled) setFiles(data);
       })
-      .catch(() => {
-        if (!cancelled) setError(t('loadError'));
+      .catch((err) => {
+        if (!cancelled) setError(isExamInProgressError(err) ? t('examInProgress') : t('loadError'));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -72,8 +72,8 @@ export default function FilesPanel({ apiBaseUrl }: { apiBaseUrl: string }) {
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-    } catch {
-      setError(t('loadError'));
+    } catch (err) {
+      setError(isExamInProgressError(err) ? t('examInProgress') : t('loadError'));
     } finally {
       setDownloadingId(null);
     }
