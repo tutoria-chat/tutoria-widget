@@ -375,7 +375,8 @@
     "errorGeneric": "No se pudo enviar tu mensaje. Inténtalo de nuevo.",
     "errorRateLimit": "¡Demasiadas preguntas! Espera un momento e inténtalo de nuevo.",
     "errorSession": "Tu sesión expiró. Recarga la página y verifica tu matrícula.",
-    "errorExamInProgress": "Durante el examen, el tutor queda en pausa. Vuelve en cuanto envíes el examen."
+    "errorExamInProgress": "Durante el examen, el tutor queda en pausa. Vuelve en cuanto envíes el examen.",
+    "errorStaffTestLimit": "Usaste los 100 mensajes del modo prueba de este mes. El agente del profesor sigue disponible."
   },
   "quizzes": {
     "title": "Quizzes de Práctica",
@@ -706,5 +707,48 @@
     "movedText": "Este examen se abrió en otro dispositivo/pestaña. Para continuar aquí, vuelve a los exámenes y toca Continuar.",
     "unavailableTitle": "Examen no disponible",
     "unavailableText": "Este examen ya no está disponible."
+  },
+  "staff": {
+    "modeLabel": "Modo del widget",
+    "agentTab": "Agente del profesor",
+    "testTab": "Modo prueba (estudiante)",
+    "agentHint": "Solo tú ves este agente. Los estudiantes no tienen acceso.",
+    "testHint": "Estás viendo el widget como un estudiante. Nada cuenta en las estadísticas.",
+    "testUsage": "Modo prueba · {used} de {limit} mensajes este mes · no cuenta en las estadísticas",
+    "testUnavailable": "El modo prueba necesita una asignatura con un módulo activo."
+  },
+  "professor": {
+    "title": "Agente del profesor",
+    "subtitle": "Mejora tus clases con el material y lo que pregunta el grupo",
+    "courseLabel": "Asignatura",
+    "moduleLabel": "Módulo",
+    "allCourses": "Todas las asignaturas",
+    "wholeCourse": "Asignatura completa",
+    "searchCourse": "Buscar asignatura…",
+    "searchModule": "Buscar módulo…",
+    "noMatches": "Nada encontrado",
+    "newConversation": "Nueva conversación",
+    "emptyTitle": "¿Cómo puedo ayudarte con tus clases?",
+    "emptyAll": "Elige una asignatura para que lea los datos del grupo, o pregunta algo general.",
+    "emptyCourse": "Estoy mirando {course}: material, dudas de los estudiantes, quizzes, actividades y exámenes de los últimos 30 días.",
+    "noCourses": "Aún no tienes asignaturas asignadas. Igual puedo ayudarte con planificación, materiales y actualización en tu área.",
+    "privacyNote": "Los datos del grupo llegan al agente agregados y sin nombres de estudiantes.",
+    "placeholder": "Pregunta a tu agente…",
+    "send": "Enviar",
+    "thinking": "Analizando…",
+    "errorGeneric": "No pude responder ahora. Inténtalo de nuevo en un momento.",
+    "errorPartial": "La respuesta se interrumpió. Inténtalo de nuevo si necesitas el resto.",
+    "errorForbidden": "No tienes acceso a esta asignatura.",
+    "errorNoModules": "Tu institución aún no tiene módulos activos para configurar el agente.",
+    "suggest": {
+      "questions": "¿Qué preguntan más mis estudiantes?",
+      "struggles": "¿Dónde tiene más dificultades el grupo?",
+      "materials": "¿Cómo puedo mejorar el material de esta asignatura?",
+      "activity": "Sugiere una actividad para la próxima clase",
+      "tutor": "¿Cómo ajustar el Centro de apoyo para esta asignatura?",
+      "overview": "Resume cómo van mis asignaturas",
+      "update": "¿Qué hay de nuevo en mi área para llevar a clase?",
+      "feedback": "Ayúdame a dar un buen feedback al grupo"
+    }
   }
 }

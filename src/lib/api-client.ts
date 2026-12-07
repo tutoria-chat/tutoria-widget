@@ -211,6 +211,22 @@ export interface WidgetSession {
   is_staff?: boolean;
 }
 
+export interface TestModeUsage {
+  used: number;
+  limit: number;
+  remaining: number;
+  resets_on: string;
+}
+
+export interface ProfessorContext {
+  agent_name: string;
+  custom_agent: boolean;
+  language: string;
+  university_name: string;
+  courses: Array<{ id: number; name: string; code: string; modules: Array<{ id: number; name: string }> }>;
+  test_mode: TestModeUsage;
+}
+
 export interface SessionModule {
   id: number;
   name: string;
@@ -1063,6 +1079,7 @@ export class WidgetAPIClient {
           throw new Error(`Verification expired: ${errorText}`);
         }
         if (response.status === 429) {
+          if (errorText.includes('staff_test_limit')) throw new Error('STAFF_TEST_LIMIT');
           throw new Error('Too many requests. Please wait a moment and try again.');
         }
 
@@ -1148,6 +1165,7 @@ export class WidgetAPIClient {
           throw new Error(`Verification expired: ${errorText}`);
         }
         if (response.status === 429) {
+          if (errorText.includes('staff_test_limit')) throw new Error('STAFF_TEST_LIMIT');
           throw new Error('Too many requests. Please wait a moment and try again.');
         }
         if (response.status === 501) {
@@ -1229,79 +1247,118 @@ export class WidgetAPIClient {
   }
 
   /**
-   * Get the courses and modules the professor agent has access to (for module selector)
+   * Staff entry from the dashboard: trade the dashboard JWT for a staff widget
+   * session (optionally opening a module, for test mode).
    */
-  async getProfessorModules(professorAgentToken: string): Promise<{
-    professor_agent_name: string;
-    courses: Array<{
-      course_id: number;
-      course_name: string;
-      modules: Array<{ id: number; name: string }>;
-    }>;
-  }> {
-    const url = `${this.baseUrl}/api/widget/professor-modules?professor_agent_token=${encodeURIComponent(professorAgentToken)}`;
-    const response = await robustFetch(url, { method: 'GET', timeout: 15000, retries: 2 });
-    if (!response.ok) throw new Error(`Failed to load modules: ${response.status}`);
+  async createStaffSession(dashboardToken: string, moduleToken?: string, universityId?: string): Promise<WidgetSession> {
+    const q = new URLSearchParams();
+    if (moduleToken) q.set('module_token', moduleToken);
+    else if (universityId && /^\d+$/.test(universityId)) q.set('university_id', universityId);
+    const qs = q.toString() ? `?${q.toString()}` : '';
+    const response = await robustFetch(`${this.baseUrl}/api/widget/session/staff${qs}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${dashboardToken}` },
+      timeout: 15000,
+      retries: 1,
+    });
+    if (!response.ok) throw new Error(`STAFF_SESSION_${response.status}`);
+    const session: WidgetSession = await response.json();
+    this.setSessionToken(session.session_token);
+    return session;
+  }
+
+  /** Old ?professor_agent_token= links open the unified widget as that professor. */
+  async createSessionFromAgentToken(professorAgentToken: string): Promise<WidgetSession> {
+    const url = `${this.baseUrl}/api/widget/session/agent-token?professor_agent_token=${encodeURIComponent(professorAgentToken)}`;
+    const response = await robustFetch(url, { method: 'POST', timeout: 15000, retries: 1 });
+    if (!response.ok) throw new Error(`AGENT_SESSION_${response.status}`);
+    const session: WidgetSession = await response.json();
+    this.setSessionToken(session.session_token);
+    return session;
+  }
+
+  async getProfessorContext(): Promise<ProfessorContext> {
+    const response = await robustFetch(`${this.baseUrl}/api/widget/professor/context`, {
+      method: 'GET',
+      headers: this.sessionHeaders(),
+      timeout: 15000,
+      retries: 2,
+    });
+    if (!response.ok) throw new Error(`PROFESSOR_CONTEXT_${response.status}`);
     return response.json();
   }
 
-  /**
-   * Send professor chat message
-   */
-  async sendProfessorChatMessage(params: {
-    professorAgentToken: string;
-    message: string;
-    moduleId?: number | null;
-    conversationId?: string | null;
-  }): Promise<any> {
-    const url = `${this.baseUrl}/api/widget/professor-chat?professor_agent_token=${encodeURIComponent(params.professorAgentToken)}`;
+  async getStaffUsage(): Promise<TestModeUsage> {
+    const response = await robustFetch(`${this.baseUrl}/api/widget/staff/usage`, {
+      method: 'GET',
+      headers: this.sessionHeaders(),
+      timeout: 10000,
+      retries: 1,
+    });
+    if (!response.ok) throw new Error(`STAFF_USAGE_${response.status}`);
+    return response.json();
+  }
 
+  /** Stream an answer from the professor agent (SSE, same events as the student chat). */
+  async *streamProfessorChat(params: {
+    message: string;
+    courseId?: number | null;
+    moduleId?: number | null;
+    history: Array<{ role: 'user' | 'assistant'; content: string }>;
+  }): AsyncGenerator<{ type: 'chunk' | 'done' | 'error' | 'connected'; content?: string; error?: string }, void, unknown> {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 180000);
     try {
-      const response = await robustFetch(url, {
+      const response = await fetch(`${this.baseUrl}/api/widget/professor/chat/stream`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json', ...this.sessionHeaders() },
         body: JSON.stringify({
           message: params.message,
+          course_id: params.courseId ?? null,
           module_id: params.moduleId ?? null,
-          conversation_id: params.conversationId,
+          history: params.history,
         }),
-        timeout: 60000,
-        retries: 3,
+        signal: controller.signal,
       });
-
       if (!response.ok) {
-        const errorText = await response.text().catch(() => 'Unknown error');
-
-        if (response.status === 401 || response.status === 403) {
-          throw new Error('Invalid or expired professor token. Please refresh the page.');
-        }
-        if (response.status === 429) {
-          throw new Error('Too many requests. Please wait a moment and try again.');
-        }
-
-        throw new Error(`Chat request failed: ${response.status} - ${errorText}`);
+        const text = await response.text().catch(() => '');
+        if (response.status === 401) throw new Error('SESSION_EXPIRED');
+        throw new Error(`PROFESSOR_CHAT_${response.status} ${text}`);
       }
-
-      const data = await response.json();
-
-      if (!data?.response) {
-        throw new Error('Invalid response from server');
+      if (!response.body) throw new Error('No response body received');
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const parts = buffer.split('\n\n');
+          buffer = parts.pop() || '';
+          for (const part of parts) {
+            for (const line of part.split('\n')) {
+              if (!line.startsWith('data: ')) continue;
+              try {
+                const data = JSON.parse(line.substring(6));
+                if (data.event === 'connected') yield { type: 'connected' };
+                else if (data.chunk) yield { type: 'chunk', content: data.chunk };
+                else if (data.event === 'done') yield { type: 'done' };
+                else if (data.event === 'error') yield { type: 'error', error: data.message };
+              } catch {
+                /* partial line */
+              }
+            }
+          }
+        }
+      } finally {
+        reader.releaseLock();
       }
-
-      return data;
     } catch (error: any) {
-      console.error('[API] sendProfessorChatMessage failed:', error);
-
-      if (error.message.includes('fetch')) {
-        throw new Error('Network error. Please check your connection and try again.');
-      }
-      if (error.name === 'AbortError') {
-        throw new Error('Request timed out. The server may be slow. Please try again.');
-      }
-
+      if (error?.name === 'AbortError') throw new Error('Request timed out. Please try again.');
       throw error;
+    } finally {
+      clearTimeout(timeoutId);
     }
   }
 

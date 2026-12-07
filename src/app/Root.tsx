@@ -1,26 +1,20 @@
 /**
  * Mode switch for the widget entry point.
  *
- * - Student companion app (module_token): the new multi-feature shell.
- * - Professor agent and UP Business modes: untouched legacy ChatForm.
- * - auth_token present (professor/admin testing a module token as themselves):
- *   legacy ChatForm, which supports the dashboard-JWT bypass without matricula.
+ * - UP Business Game (up_api_key): its own assistant chat.
+ * - Everything else is the companion app: students, and staff (professor agent
+ *   by default + test mode), whether they arrive by matrícula, direct login, the
+ *   dashboard buttons (auth_token) or old professor-agent links.
  */
 import React, { useMemo } from 'react';
-import ChatForm from '../components/ChatForm';
 import CompanionApp from './CompanionApp';
+import UpBusinessChat from '../components/UpBusinessChat';
 
 export default function Root({ apiBaseUrl }: { apiBaseUrl?: string }) {
-  const mode = useMemo(() => {
-    if (typeof window === 'undefined') return 'companion';
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('professor_agent_token') || params.get('up_api_key')) return 'legacy';
-    if (params.get('auth_token')) return 'legacy';
-    return 'companion';
+  const isUpBusiness = useMemo(() => {
+    if (typeof window === 'undefined') return false;
+    return !!new URLSearchParams(window.location.search).get('up_api_key');
   }, []);
 
-  if (mode === 'legacy') {
-    return <ChatForm apiBaseUrl={apiBaseUrl} />;
-  }
-  return <CompanionApp apiBaseUrl={apiBaseUrl} />;
+  return isUpBusiness ? <UpBusinessChat apiBaseUrl={apiBaseUrl} /> : <CompanionApp apiBaseUrl={apiBaseUrl} />;
 }

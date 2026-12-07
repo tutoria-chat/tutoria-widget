@@ -375,7 +375,8 @@
     "errorGeneric": "Não foi possível enviar sua mensagem. Tente novamente.",
     "errorRateLimit": "Muitas perguntas! Aguarde um momento e tente novamente.",
     "errorSession": "Sua sessão expirou. Recarregue a página e verifique sua matrícula.",
-    "errorExamInProgress": "Durante a prova, o tutor fica pausado. Ele volta assim que você enviar a prova."
+    "errorExamInProgress": "Durante a prova, o tutor fica pausado. Ele volta assim que você enviar a prova.",
+    "errorStaffTestLimit": "Você usou as 100 mensagens do modo teste deste mês. O agente do professor continua disponível."
   },
   "quizzes": {
     "title": "Quizzes de Prática",
@@ -706,5 +707,48 @@
     "movedText": "Esta prova foi aberta em outro dispositivo/aba. Para continuar aqui, volte às provas e toque em Continuar.",
     "unavailableTitle": "Prova indisponível",
     "unavailableText": "Esta prova não está mais disponível."
+  },
+  "staff": {
+    "modeLabel": "Modo do widget",
+    "agentTab": "Agente do professor",
+    "testTab": "Modo teste (estudante)",
+    "agentHint": "Só você vê este agente. Os estudantes não têm acesso.",
+    "testHint": "Você está vendo o widget como um estudante. Nada conta nas estatísticas.",
+    "testUsage": "Modo teste · {used} de {limit} mensagens este mês · não conta nas estatísticas",
+    "testUnavailable": "O modo teste precisa de uma disciplina com módulo ativo."
+  },
+  "professor": {
+    "title": "Agente do professor",
+    "subtitle": "Melhore suas aulas com base no material e no que a turma pergunta",
+    "courseLabel": "Disciplina",
+    "moduleLabel": "Módulo",
+    "allCourses": "Todas as disciplinas",
+    "wholeCourse": "Disciplina inteira",
+    "searchCourse": "Buscar disciplina…",
+    "searchModule": "Buscar módulo…",
+    "noMatches": "Nada encontrado",
+    "newConversation": "Nova conversa",
+    "emptyTitle": "Como posso ajudar nas suas aulas?",
+    "emptyAll": "Escolha uma disciplina para eu ler os dados da turma, ou pergunte algo geral.",
+    "emptyCourse": "Estou olhando a disciplina {course}: material, dúvidas dos estudantes, quizzes, atividades e provas dos últimos 30 dias.",
+    "noCourses": "Você ainda não tem disciplinas atribuídas. Ainda assim posso ajudar com planejamento, materiais e atualização na sua área.",
+    "privacyNote": "Os dados da turma chegam ao agente agregados e sem nomes de estudantes.",
+    "placeholder": "Pergunte ao seu agente…",
+    "send": "Enviar",
+    "thinking": "Analisando…",
+    "errorGeneric": "Não consegui responder agora. Tente de novo em instantes.",
+    "errorPartial": "A resposta foi interrompida. Tente de novo se precisar do restante.",
+    "errorForbidden": "Você não tem acesso a esta disciplina.",
+    "errorNoModules": "Sua instituição ainda não tem módulos ativos para configurar o agente.",
+    "suggest": {
+      "questions": "O que meus estudantes mais perguntam?",
+      "struggles": "Onde a turma está com mais dificuldade?",
+      "materials": "Como posso melhorar o material desta disciplina?",
+      "activity": "Sugira uma atividade para a próxima aula",
+      "tutor": "Como ajustar a Central de apoio para esta disciplina?",
+      "overview": "Resuma como estão minhas disciplinas",
+      "update": "O que há de novo na minha área para levar às aulas?",
+      "feedback": "Me ajude a dar um bom feedback para a turma"
+    }
   }
 }

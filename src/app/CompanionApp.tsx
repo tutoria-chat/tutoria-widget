@@ -11,6 +11,7 @@ import LoginGate from '../auth/LoginGate';
 import { AppProvider } from './AppContext';
 import { ResponsiveProvider } from './ResponsiveContext';
 import Shell, { type PanelKey } from './Shell';
+import StaffShell from './StaffShell';
 import {
   apiClient,
   type SessionContext,
@@ -56,6 +57,33 @@ function storeSession(moduleToken: string, session: WidgetSession | null) {
   }
 }
 
+/** Staff without any course module yet still get the professor agent. */
+async function loadContext(token: string, session: WidgetSession): Promise<SessionContext> {
+  try {
+    return await apiClient.getSessionContext(token);
+  } catch (err) {
+    if (!session.is_staff) throw err;
+    await apiClient.getProfessorContext(); // proves the session is still valid
+    return {
+      student: session.student,
+      default_module_id: session.default_module_id,
+      courses: [],
+      features: { chat: false, files: false, quizzes: false, assignments: false, exams: false },
+    };
+  }
+}
+
+/** Drop one-time credentials from the address bar (and the host page's history). */
+function stripParams(names: string[]) {
+  try {
+    const url = new URL(window.location.href);
+    names.forEach((n) => url.searchParams.delete(n));
+    window.history.replaceState(window.history.state, '', url.toString());
+  } catch {
+    /* sandboxed iframe */
+  }
+}
+
 function CompanionAppInner({ apiBaseUrl }: { apiBaseUrl: string }) {
   const tCommon = useTranslations('common');
   const tShell = useTranslations('shell');
@@ -76,6 +104,11 @@ function CompanionAppInner({ apiBaseUrl }: { apiBaseUrl: string }) {
   const streaming = params.get('streaming') !== 'false';
   const darkParam = params.get('dark') ?? 'auto';
   const initialPanel = (params.get('panel') as PanelKey | null) ?? undefined;
+  // Staff entries: dashboard buttons pass the dashboard JWT (auth_token), old
+  // professor-agent links pass professor_agent_token. Both open a staff session.
+  const dashboardToken = params.get('auth_token') || '';
+  const agentToken = params.get('professor_agent_token') || '';
+  const initialMode = params.get('mode') === 'test' ? 'test' : 'agent';
   const urlColors = {
     button: params.get('buttonColor') || undefined,
     userMessage: params.get('userMessageColor') || undefined,
@@ -146,16 +179,30 @@ function CompanionAppInner({ apiBaseUrl }: { apiBaseUrl: string }) {
         }
       }
 
+      if (dashboardToken || agentToken) {
+        try {
+          const staffSession = dashboardToken
+            ? await apiClient.createStaffSession(dashboardToken, moduleToken || undefined, params.get('university_id') || undefined)
+            : await apiClient.createSessionFromAgentToken(agentToken);
+          stripParams(['auth_token', 'professor_agent_token', 'university_id']);
+          if (!cancelled) await handleSession(staffSession);
+        } catch {
+          stripParams(['auth_token', 'professor_agent_token', 'university_id']);
+          if (!cancelled) setBootState('gate');
+        }
+        return;
+      }
+
       const stored = loadStoredSession(storageKey);
       if (stored) {
         apiClient.setSessionToken(stored.session_token);
         try {
-          const ctx = await apiClient.getSessionContext(effectiveToken);
+          const ctx = await loadContext(effectiveToken, stored);
           if (cancelled) return;
           setSession(stored);
           setContext(ctx);
           applyStudentLocale(stored, ctx);
-          setBootState('consent');
+          setBootState(stored.is_staff ? 'ready' : 'consent');
           return;
         } catch {
           // Stored session expired or invalid — fall through to the gate
@@ -197,9 +244,10 @@ function CompanionAppInner({ apiBaseUrl }: { apiBaseUrl: string }) {
 
     setBootState('context');
     try {
-      const ctx = await apiClient.getSessionContext(effectiveToken);
+      const ctx = await loadContext(effectiveToken, newSession);
       setContext(ctx);
-      setBootState('consent');
+      // Staff use the widget as a work tool: no student LGPD consent screen.
+      setBootState(newSession.is_staff ? 'ready' : 'consent');
     } catch {
       setBootState('error');
       setBootError('context');
@@ -275,15 +323,28 @@ function CompanionAppInner({ apiBaseUrl }: { apiBaseUrl: string }) {
         initialContext={context}
         onSessionEnded={handleSessionEnded}
       >
-        <Shell
-          apiBaseUrl={apiBaseUrl}
-          streaming={streaming}
-          isDark={isDark}
-          theme={theme}
-          onThemeChange={setTheme}
-          initialPanel={initialPanel}
-          urlColors={urlColors}
-        />
+        {session.is_staff ? (
+          <StaffShell
+            apiBaseUrl={apiBaseUrl}
+            streaming={streaming}
+            isDark={isDark}
+            theme={theme}
+            onThemeChange={setTheme}
+            initialPanel={initialPanel}
+            initialMode={initialMode}
+            urlColors={urlColors}
+          />
+        ) : (
+          <Shell
+            apiBaseUrl={apiBaseUrl}
+            streaming={streaming}
+            isDark={isDark}
+            theme={theme}
+            onThemeChange={setTheme}
+            initialPanel={initialPanel}
+            urlColors={urlColors}
+          />
+        )}
       </AppProvider>
     );
   }

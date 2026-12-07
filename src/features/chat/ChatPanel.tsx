@@ -284,6 +284,8 @@ export default function ChatPanel({ streaming, onOpenLearningSettings }: ChatPan
       } else if (message.includes('SESSION_EXPIRED') || message.includes('401')) {
         friendly = t('errorSession');
         endSession();
+      } else if (message.includes('STAFF_TEST_LIMIT')) {
+        friendly = t('errorStaffTestLimit');
       } else if (message.includes('429') || message.toLowerCase().includes('too many')) {
         friendly = t('errorRateLimit');
       }
@@ -298,7 +300,10 @@ export default function ChatPanel({ streaming, onOpenLearningSettings }: ChatPan
     } finally {
       setIsLoading(false);
       // Nudge the title watcher — a question may have unlocked XP / a title.
-      try { window.dispatchEvent(new Event('tutoria:gamification')); } catch { /* SSR */ }
+      try {
+        window.dispatchEvent(new Event('tutoria:gamification'));
+        window.dispatchEvent(new Event('tutoria:chat-sent')); // staff test-mode counter
+      } catch { /* SSR */ }
     }
   };
 
