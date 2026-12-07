@@ -597,7 +597,8 @@
       "upcoming": "Em breve",
       "closed": "Encerrada",
       "submitted": "Enviada",
-      "inProgress": "Em andamento"
+      "inProgress": "Em andamento",
+      "graded": "Corrigida"
     },
     "questionsOne": "1 questão",
     "questionsMany": "{n} questões",
@@ -608,7 +609,7 @@
     "opensAt": "Abre em {date} às {time}",
     "closesAt": "Fecha em {date} às {time}",
     "closedLine": "Encerrada",
-    "submittedLine": "Enviada · aguardando correção",
+    "submittedLine": "Aguardando correção do professor",
     "start": "Começar",
     "newAttempt": "Nova tentativa",
     "continue": "Continuar",
@@ -706,7 +707,28 @@
     "movedTitle": "Prova aberta em outro lugar",
     "movedText": "Esta prova foi aberta em outro dispositivo/aba. Para continuar aqui, volte às provas e toque em Continuar.",
     "unavailableTitle": "Prova indisponível",
-    "unavailableText": "Esta prova não está mais disponível."
+    "unavailableText": "Esta prova não está mais disponível.",
+    "newerAwaitingLine": "Sua tentativa mais recente aguarda correção do professor",
+    "gradeLine": "Nota: {score} de {max}",
+    "gradeAttempt": "tentativa {n}",
+    "viewCorrection": "Ver correção",
+    "viewCorrectionFor": "Ver correção da prova {title}",
+    "result": {
+      "title": "Correção",
+      "loading": "Carregando correção...",
+      "loadError": "Não foi possível carregar a correção.",
+      "staffOnly": "As notas só aparecem para os estudantes.",
+      "unavailable": "Esta correção não está disponível.",
+      "attempt": "Tentativa {n}",
+      "releasedAt": "Liberada em {date} às {time}",
+      "scoreLabel": "Nota",
+      "of": "de {max}",
+      "generalComment": "Comentário do professor",
+      "questionsHeading": "Questões",
+      "noAnswer": "Sem resposta",
+      "earned": "{earned} de {points} pts",
+      "questionComment": "Comentário do professor"
+    }
   },
   "staff": {
     "modeLabel": "Modo do widget",

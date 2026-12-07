@@ -20,3 +20,9 @@ export function formatDateParts(iso: string, locale: string): { date: string; ti
     time: new Intl.DateTimeFormat(tag, { hour: '2-digit', minute: '2-digit' }).format(d),
   };
 }
+
+/** Grade/points in the student's locale: "7,5" in pt-BR, at most 2 decimals. */
+export function formatScore(value: number, locale: string): string {
+  const tag = INTL_LOCALE[locale] ?? locale;
+  return new Intl.NumberFormat(tag, { maximumFractionDigits: 2 }).format(Number(value) || 0);
+}

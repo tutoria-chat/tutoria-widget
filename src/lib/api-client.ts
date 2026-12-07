@@ -504,6 +504,39 @@ export interface ExamListItem {
   active_attempt: { id: number; deadline_at: string | null; remaining_seconds: number | null } | null;
   last_submitted_at: string | null;
   can_start: boolean;
+  /** Latest attempt whose grade the teacher released; null until then. */
+  result?: ExamReleasedResult | null;
+  /** A finished attempt (newer than `result`, if any) whose grade isn't released yet. */
+  awaiting_review?: boolean;
+}
+
+export interface ExamReleasedResult {
+  attempt_id: number;
+  attempt_number: number;
+  score: number;
+  max_score: number;
+  released_at: string;
+}
+
+/** Released correction of the student's own attempt. Never carries the answer key. */
+export interface ExamAttemptResult {
+  exam_id: number;
+  exam_title: string;
+  attempt_number: number;
+  score: number;
+  max_score: number;
+  released_at: string;
+  /** General comment from the teacher. */
+  comment: string | null;
+  questions: Array<{
+    position: number;
+    type: 'multiple_choice' | 'open';
+    text: string;
+    points: number;
+    earned: number | null;
+    comment: string | null;
+    your_answer: { option_text: string | null; text: string | null } | null;
+  }>;
 }
 
 export interface ExamListResponse {
@@ -1930,6 +1963,11 @@ export class WidgetAPIClient {
       examToken,
       keepalive: true,
     });
+  }
+
+  /** Released grade + feedback of one of the student's own attempts (no PIN). 403 staff_preview for staff. */
+  async getExamAttemptResult(moduleToken: string, moduleId: number | undefined, attemptId: number): Promise<ExamAttemptResult> {
+    return this.examJson(`/api/widget/exams/attempts/${attemptId}/result`, moduleToken, moduleId);
   }
 
   async healthCheck(): Promise<boolean> {
