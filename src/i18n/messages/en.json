@@ -597,7 +597,8 @@
       "upcoming": "Coming soon",
       "closed": "Closed",
       "submitted": "Submitted",
-      "inProgress": "In progress"
+      "inProgress": "In progress",
+      "graded": "Graded"
     },
     "questionsOne": "1 question",
     "questionsMany": "{n} questions",
@@ -608,7 +609,7 @@
     "opensAt": "Opens on {date} at {time}",
     "closesAt": "Closes on {date} at {time}",
     "closedLine": "Closed",
-    "submittedLine": "Submitted · awaiting grading",
+    "submittedLine": "Awaiting your teacher's grading",
     "start": "Start",
     "newAttempt": "New attempt",
     "continue": "Continue",
@@ -706,7 +707,28 @@
     "movedTitle": "Exam opened elsewhere",
     "movedText": "This exam was opened on another device/tab. To continue here, go back to the exams and tap Continue.",
     "unavailableTitle": "Exam unavailable",
-    "unavailableText": "This exam is no longer available."
+    "unavailableText": "This exam is no longer available.",
+    "newerAwaitingLine": "Your latest attempt is awaiting your teacher's grading",
+    "gradeLine": "Grade: {score} out of {max}",
+    "gradeAttempt": "attempt {n}",
+    "viewCorrection": "View grading",
+    "viewCorrectionFor": "View grading for {title}",
+    "result": {
+      "title": "Grading",
+      "loading": "Loading grading...",
+      "loadError": "Could not load the grading.",
+      "staffOnly": "Grades are only shown to students.",
+      "unavailable": "This grading is not available.",
+      "attempt": "Attempt {n}",
+      "releasedAt": "Released on {date} at {time}",
+      "scoreLabel": "Grade",
+      "of": "out of {max}",
+      "generalComment": "Teacher's comment",
+      "questionsHeading": "Questions",
+      "noAnswer": "No answer",
+      "earned": "{earned} of {points} pts",
+      "questionComment": "Teacher's comment"
+    }
   },
   "staff": {
     "modeLabel": "Widget mode",

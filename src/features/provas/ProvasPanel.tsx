@@ -6,9 +6,10 @@
  * (onExamActiveChange) until the attempt is submitted, expires, or moves to
  * another device. The exam token lives only in this component's state.
  * Staff sessions get a read-only preview (no PIN, no attempt).
+ * Released grades open the correction view (no PIN, no takeover).
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, ClipboardCheck, Clock, Eye, Loader2, MonitorSmartphone, RefreshCw } from 'lucide-react';
+import { CheckCircle2, ClipboardCheck, Clock, Eye, FileCheck2, Loader2, MonitorSmartphone, RefreshCw } from 'lucide-react';
 import {
   apiClient,
   ExamApiError,
@@ -21,8 +22,9 @@ import { useI18n, useTranslations } from '../../i18n';
 import PinDialog from './PinDialog';
 import ConsentScreen from './ConsentScreen';
 import ExamView from './ExamView';
+import ResultView from './ResultView';
 import { exitExamFullscreen, requestExamFullscreen, type FullscreenResult } from './fullscreen';
-import { formatClock, formatDateParts } from './format';
+import { formatClock, formatDateParts, formatScore } from './format';
 
 type Stage =
   | { kind: 'list' }
@@ -35,7 +37,8 @@ type Stage =
       offset: number;
       fullscreen: FullscreenResult;
     }
-  | { kind: 'done'; variant: 'submitted' | 'expired' | 'moved' | 'unavailable' };
+  | { kind: 'done'; variant: 'submitted' | 'expired' | 'moved' | 'unavailable' }
+  | { kind: 'result'; exam: ExamListItem; attemptId: number };
 
 interface ProvasPanelProps {
   /** True while an exam (or staff preview) must take over the whole widget. */
@@ -184,6 +187,19 @@ export default function ProvasPanel({ onExamActiveChange }: ProvasPanelProps) {
   };
 
   // ── stages ────────────────────────────────────────────────────────────────
+  if (stage.kind === 'result') {
+    return (
+      <ResultView
+        moduleToken={moduleToken}
+        moduleId={moduleParam}
+        attemptId={stage.attemptId}
+        examTitle={stage.exam.title}
+        onBack={backToList}
+        onSessionExpired={endSession}
+      />
+    );
+  }
+
   if (stage.kind === 'exam') {
     return (
       <ExamView
@@ -337,6 +353,10 @@ export default function ProvasPanel({ onExamActiveChange }: ProvasPanelProps) {
               isStaff={isStaff}
               busy={busyExamId === exam.id}
               onOpen={() => void openExam(exam)}
+              onViewResult={(attemptId) => {
+                setListMessage(null);
+                setStage({ kind: 'result', exam, attemptId });
+              }}
             />
           ))}
         </ul>
@@ -368,6 +388,7 @@ function ExamCard({
   isStaff,
   busy,
   onOpen,
+  onViewResult,
 }: {
   exam: ExamListItem;
   locale: string;
@@ -375,10 +396,14 @@ function ExamCard({
   isStaff: boolean;
   busy: boolean;
   onOpen: () => void;
+  onViewResult: (attemptId: number) => void;
 }) {
   const t = useTranslations('provas');
   const active = exam.active_attempt;
   const submitted = !active && !!exam.last_submitted_at;
+  const result = exam.result ?? null;
+  // A finished attempt newer than the released one, still with the professor.
+  const newerAwaiting = !!result && !!exam.awaiting_review;
 
   let remainingMs: number | null = null;
   if (active?.deadline_at) {
@@ -388,13 +413,15 @@ function ExamCard({
 
   const chip = active
     ? { label: t('chip.inProgress'), cls: 'bg-primary/10 text-primary dark:text-[#c4b5fd]' }
-    : submitted && !exam.can_start
-      ? { label: t('chip.submitted'), cls: 'bg-sky-500/10 text-sky-700 dark:text-sky-300' }
-      : exam.status === 'open'
-        ? { label: t('chip.open'), cls: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' }
-        : exam.status === 'upcoming'
-          ? { label: t('chip.upcoming'), cls: 'bg-amber-500/10 text-amber-700 dark:text-amber-300' }
-          : { label: t('chip.closed'), cls: 'bg-muted text-muted-foreground' };
+    : result && !newerAwaiting && !exam.can_start
+      ? { label: t('chip.graded'), cls: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' }
+      : submitted && !exam.can_start
+        ? { label: t('chip.submitted'), cls: 'bg-sky-500/10 text-sky-700 dark:text-sky-300' }
+        : exam.status === 'open'
+          ? { label: t('chip.open'), cls: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' }
+          : exam.status === 'upcoming'
+            ? { label: t('chip.upcoming'), cls: 'bg-amber-500/10 text-amber-700 dark:text-amber-300' }
+            : { label: t('chip.closed'), cls: 'bg-muted text-muted-foreground' };
 
   const opens = exam.opens_at ? formatDateParts(exam.opens_at, locale) : null;
   const closes = exam.closes_at ? formatDateParts(exam.closes_at, locale) : null;
@@ -407,6 +434,7 @@ function ExamCard({
 
   let statusLine: string | null = null;
   if (active) statusLine = null;
+  else if (result) statusLine = newerAwaiting ? t('newerAwaitingLine') : null;
   else if (submitted) statusLine = t('submittedLine');
   else if (exam.status === 'upcoming') {
     statusLine = opens ? `${t('opensSoon')} · ${t('opensAt', { date: opens.date, time: opens.time })}` : t('opensSoon');
@@ -438,6 +466,18 @@ function ExamCard({
       </button>
     );
   }
+  const resultAction =
+    result && !isStaff ? (
+      <button
+        type="button"
+        onClick={() => onViewResult(result.attempt_id)}
+        className={`${btn} border border-border font-medium hover:bg-muted`}
+        aria-label={t('viewCorrectionFor', { title: exam.title })}
+      >
+        <FileCheck2 className="h-4 w-4" aria-hidden="true" />
+        {t('viewCorrection')}
+      </button>
+    ) : null;
 
   return (
     <li className="rounded-xl border border-border bg-card p-4">
@@ -446,8 +486,21 @@ function ExamCard({
         <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${chip.cls}`}>{chip.label}</span>
       </div>
       <p className="mt-1 text-xs text-muted-foreground">{meta}</p>
+      {result && (
+        <p className="mt-2 text-sm font-semibold text-foreground">
+          {t('gradeLine', { score: formatScore(result.score, locale), max: formatScore(result.max_score, locale) })}
+          {exam.attempts_used > 1 && (
+            <span className="font-normal text-muted-foreground"> · {t('gradeAttempt', { n: result.attempt_number })}</span>
+          )}
+        </p>
+      )}
       {statusLine && <p className="mt-2 text-sm text-muted-foreground">{statusLine}</p>}
-      {action && <div className="mt-3 flex flex-wrap gap-2">{action}</div>}
+      {(action || resultAction) && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {action}
+          {resultAction}
+        </div>
+      )}
     </li>
   );
 }
