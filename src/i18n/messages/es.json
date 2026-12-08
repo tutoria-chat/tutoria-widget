@@ -727,7 +727,32 @@
       "questionsHeading": "Preguntas",
       "noAnswer": "Sin respuesta",
       "earned": "{earned} de {points} pts",
-      "questionComment": "Comentario del profesor"
+      "questionComment": "Comentario del profesor",
+      "assistantNotice": "La corrección es de tu profesor. Un asistente de IA ayudó a prepararla, y todas las notas las decidió el profesor.",
+      "appeal": {
+        "heading": "Reclamaciones",
+        "hint": "¿No estás de acuerdo con la corrección? Explica el motivo. El profesor responde aquí.",
+        "contestGeneral": "Reclamar corrección",
+        "contestQuestion": "Reclamar",
+        "contestQuestionAria": "Reclamar la corrección de la pregunta {n}",
+        "labelGeneral": "¿Por qué no estás de acuerdo con la corrección?",
+        "labelQuestion": "¿Por qué no estás de acuerdo con la corrección de la pregunta {n}?",
+        "counter": "{count}/{max} caracteres",
+        "send": "Enviar reclamación",
+        "sending": "Enviando...",
+        "cancel": "Cancelar",
+        "sent": "Reclamación enviada. La respuesta del profesor aparecerá aquí.",
+        "general": "Reclamación de la corrección",
+        "question": "Reclamación de la pregunta {n}",
+        "statusOpen": "Esperando respuesta",
+        "statusAnswered": "Respondida",
+        "sentAt": "Enviada el {date} a las {time}",
+        "response": "Respuesta del profesor",
+        "empty": "Escribe el motivo de la reclamación.",
+        "sendError": "No se pudo enviar la reclamación. Inténtalo de nuevo.",
+        "tooMany": "Ya tienes {max} reclamaciones esperando respuesta. Espera a que el profesor responda para enviar otra.",
+        "staffOnly": "Solo los estudiantes pueden reclamar la corrección."
+      }
     }
   },
   "staff": {

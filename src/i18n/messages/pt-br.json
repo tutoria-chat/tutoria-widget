@@ -727,7 +727,32 @@
       "questionsHeading": "Questões",
       "noAnswer": "Sem resposta",
       "earned": "{earned} de {points} pts",
-      "questionComment": "Comentário do professor"
+      "questionComment": "Comentário do professor",
+      "assistantNotice": "A correção é do seu professor. Um assistente de IA ajudou a preparar a correção, e todas as notas foram decididas pelo professor.",
+      "appeal": {
+        "heading": "Contestações",
+        "hint": "Discorda da correção? Explique o motivo. O professor responde aqui.",
+        "contestGeneral": "Contestar correção",
+        "contestQuestion": "Contestar",
+        "contestQuestionAria": "Contestar a correção da questão {n}",
+        "labelGeneral": "Por que você discorda da correção?",
+        "labelQuestion": "Por que você discorda da correção da questão {n}?",
+        "counter": "{count}/{max} caracteres",
+        "send": "Enviar contestação",
+        "sending": "Enviando...",
+        "cancel": "Cancelar",
+        "sent": "Contestação enviada. A resposta do professor vai aparecer aqui.",
+        "general": "Contestação da correção",
+        "question": "Contestação da questão {n}",
+        "statusOpen": "Aguardando resposta",
+        "statusAnswered": "Respondida",
+        "sentAt": "Enviada em {date} às {time}",
+        "response": "Resposta do professor",
+        "empty": "Escreva o motivo da contestação.",
+        "sendError": "Não foi possível enviar a contestação. Tente de novo.",
+        "tooMany": "Você já tem {max} contestações aguardando resposta. Espere o professor responder para enviar outra.",
+        "staffOnly": "Só estudantes podem contestar a correção."
+      }
     }
   },
   "staff": {

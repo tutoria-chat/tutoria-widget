@@ -537,6 +537,24 @@ export interface ExamAttemptResult {
     comment: string | null;
     your_answer: { option_text: string | null; text: string | null } | null;
   }>;
+  /** The student's contestations of this correction (general ones have question_position null). */
+  appeals?: ExamGradeAppeal[];
+  /** True when an AI assistant helped prepare the correction (the professor decided every grade). */
+  assistant_used?: boolean;
+  /** Server-written notice to show when `assistant_used` (pt-BR); null → use the widget's own text. */
+  assistant_notice?: string | null;
+}
+
+/** A student's contestation of a released correction; the professor answers it in the dashboard. */
+export interface ExamGradeAppeal {
+  id: number;
+  /** Question it refers to; null = the correction as a whole. */
+  question_position: number | null;
+  message: string;
+  status: 'open' | 'answered';
+  response: string | null;
+  created_at: string;
+  responded_at: string | null;
 }
 
 export interface ExamListResponse {
@@ -1968,6 +1986,22 @@ export class WidgetAPIClient {
   /** Released grade + feedback of one of the student's own attempts (no PIN). 403 staff_preview for staff. */
   async getExamAttemptResult(moduleToken: string, moduleId: number | undefined, attemptId: number): Promise<ExamAttemptResult> {
     return this.examJson(`/api/widget/exams/attempts/${attemptId}/result`, moduleToken, moduleId);
+  }
+
+  /**
+   * Contest a released correction (general, or one question by position). Errors: 409 too_many_appeals
+   * (max open per attempt), 403 staff_preview, 404 when not the student's own released attempt.
+   */
+  async createExamAppeal(
+    moduleToken: string,
+    moduleId: number | undefined,
+    attemptId: number,
+    body: { message: string; question_position?: number },
+  ): Promise<ExamGradeAppeal> {
+    return this.examJson(`/api/widget/exams/attempts/${attemptId}/appeals`, moduleToken, moduleId, {
+      method: 'POST',
+      body,
+    });
   }
 
   async healthCheck(): Promise<boolean> {

@@ -727,7 +727,32 @@
       "questionsHeading": "Questions",
       "noAnswer": "No answer",
       "earned": "{earned} of {points} pts",
-      "questionComment": "Teacher's comment"
+      "questionComment": "Teacher's comment",
+      "assistantNotice": "Your grading is by your teacher. An AI assistant helped prepare it, and every grade was decided by the teacher.",
+      "appeal": {
+        "heading": "Appeals",
+        "hint": "Disagree with the grading? Explain why. Your teacher will reply here.",
+        "contestGeneral": "Appeal grading",
+        "contestQuestion": "Appeal",
+        "contestQuestionAria": "Appeal the grading of question {n}",
+        "labelGeneral": "Why do you disagree with the grading?",
+        "labelQuestion": "Why do you disagree with the grading of question {n}?",
+        "counter": "{count}/{max} characters",
+        "send": "Send appeal",
+        "sending": "Sending...",
+        "cancel": "Cancel",
+        "sent": "Appeal sent. Your teacher's reply will show up here.",
+        "general": "Grading appeal",
+        "question": "Appeal on question {n}",
+        "statusOpen": "Awaiting reply",
+        "statusAnswered": "Answered",
+        "sentAt": "Sent on {date} at {time}",
+        "response": "Teacher's reply",
+        "empty": "Write the reason for your appeal.",
+        "sendError": "Could not send the appeal. Please try again.",
+        "tooMany": "You already have {max} appeals awaiting a reply. Wait for your teacher to answer before sending another.",
+        "staffOnly": "Only students can appeal the grading."
+      }
     }
   },
   "staff": {
