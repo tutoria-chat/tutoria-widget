@@ -664,6 +664,7 @@
       "outside": "Nada fora desta página, nem suas outras extensões"
     },
     "consentHuman": "Esses registros são só sinais. Uma pessoa revisa tudo, e nada gera penalidade automática.",
+    "consentAssistant": "Na correção, o professor pode usar um assistente de IA para preparar comentários nas respostas abertas. A nota é sempre decidida pelo professor, e você vê quando o assistente ajudou.",
     "consentFullscreen": "A prova abre em tela cheia quando o navegador permite.",
     "consentAware": "Estou ciente",
     "consentStart": "Começar prova",
@@ -715,6 +716,10 @@
     "gradeAttempt": "tentativa {n}",
     "viewCorrection": "Ver correção",
     "viewCorrectionFor": "Ver correção da prova {title}",
+    "appealsAnsweredOne": "O professor respondeu à sua contestação",
+    "appealsAnsweredMany": "O professor respondeu às suas contestações",
+    "viewAppealReply": "Ver resposta",
+    "viewAppealReplyFor": "Ver a resposta do professor à contestação da prova {title}",
     "result": {
       "title": "Correção",
       "loading": "Carregando correção...",
@@ -755,6 +760,14 @@
         "tooMany": "Você já tem {max} contestações aguardando resposta. Espere o professor responder para enviar outra.",
         "staffOnly": "Só estudantes podem contestar a correção."
       }
+    },
+    "appeals": {
+      "title": "Contestações",
+      "loading": "Carregando contestações...",
+      "loadError": "Não foi possível carregar as contestações.",
+      "unavailable": "Estas contestações não estão disponíveis.",
+      "staffOnly": "As contestações só aparecem para os estudantes.",
+      "reopened": "O professor reabriu a correção desta prova. A nota volta a aparecer quando ele liberar de novo."
     }
   },
   "staff": {

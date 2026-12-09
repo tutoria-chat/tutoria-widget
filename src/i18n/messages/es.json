@@ -664,6 +664,7 @@
       "outside": "Nada fuera de esta página, ni tus otras extensiones"
     },
     "consentHuman": "Estos registros son solo señales. Una persona lo revisa todo y nada genera sanciones automáticas.",
+    "consentAssistant": "Al corregir, tu profesor puede usar un asistente de IA para preparar comentarios en las respuestas abiertas. La nota siempre la decide tu profesor, y ves cuándo ayudó el asistente.",
     "consentFullscreen": "El examen se abre en pantalla completa cuando el navegador lo permite.",
     "consentAware": "Estoy de acuerdo",
     "consentStart": "Empezar examen",
@@ -715,6 +716,10 @@
     "gradeAttempt": "intento {n}",
     "viewCorrection": "Ver corrección",
     "viewCorrectionFor": "Ver corrección del examen {title}",
+    "appealsAnsweredOne": "El profesor respondió a tu reclamación",
+    "appealsAnsweredMany": "El profesor respondió a tus reclamaciones",
+    "viewAppealReply": "Ver respuesta",
+    "viewAppealReplyFor": "Ver la respuesta del profesor a la reclamación del examen {title}",
     "result": {
       "title": "Corrección",
       "loading": "Cargando corrección...",
@@ -755,6 +760,14 @@
         "tooMany": "Ya tienes {max} reclamaciones esperando respuesta. Espera a que el profesor responda para enviar otra.",
         "staffOnly": "Solo los estudiantes pueden reclamar la corrección."
       }
+    },
+    "appeals": {
+      "title": "Reclamaciones",
+      "loading": "Cargando reclamaciones...",
+      "loadError": "No se pudieron cargar las reclamaciones.",
+      "unavailable": "Estas reclamaciones no están disponibles.",
+      "staffOnly": "Las reclamaciones solo se muestran a los estudiantes.",
+      "reopened": "El profesor reabrió la corrección de este examen. La nota volverá a aparecer cuando la publique de nuevo."
     }
   },
   "staff": {

@@ -6,10 +6,22 @@
  * (onExamActiveChange) until the attempt is submitted, expires, or moves to
  * another device. The exam token lives only in this component's state.
  * Staff sessions get a read-only preview (no PIN, no attempt).
- * Released grades open the correction view (no PIN, no takeover).
+ * Released grades open the correction view (no PIN, no takeover). When the
+ * professor replied to a contestation, the card says so: the reply opens in the
+ * correction view, or in the appeals view while the correction is reopened.
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, ClipboardCheck, Clock, Eye, FileCheck2, Loader2, MonitorSmartphone, RefreshCw } from 'lucide-react';
+import {
+  CheckCircle2,
+  ClipboardCheck,
+  Clock,
+  Eye,
+  FileCheck2,
+  Loader2,
+  MessageSquareText,
+  MonitorSmartphone,
+  RefreshCw,
+} from 'lucide-react';
 import {
   apiClient,
   ExamApiError,
@@ -23,6 +35,7 @@ import PinDialog from './PinDialog';
 import ConsentScreen from './ConsentScreen';
 import ExamView from './ExamView';
 import ResultView from './ResultView';
+import AppealsView from './AppealsView';
 import { exitExamFullscreen, requestExamFullscreen, type FullscreenResult } from './fullscreen';
 import { formatClock, formatDateParts, formatScore } from './format';
 
@@ -38,7 +51,8 @@ type Stage =
       fullscreen: FullscreenResult;
     }
   | { kind: 'done'; variant: 'submitted' | 'expired' | 'moved' | 'unavailable' }
-  | { kind: 'result'; exam: ExamListItem; attemptId: number };
+  | { kind: 'result'; exam: ExamListItem; attemptId: number }
+  | { kind: 'appeals'; exam: ExamListItem; attemptId: number };
 
 interface ProvasPanelProps {
   /** True while an exam (or staff preview) must take over the whole widget. */
@@ -190,6 +204,19 @@ export default function ProvasPanel({ onExamActiveChange }: ProvasPanelProps) {
   if (stage.kind === 'result') {
     return (
       <ResultView
+        moduleToken={moduleToken}
+        moduleId={moduleParam}
+        attemptId={stage.attemptId}
+        examTitle={stage.exam.title}
+        onBack={backToList}
+        onSessionExpired={endSession}
+      />
+    );
+  }
+
+  if (stage.kind === 'appeals') {
+    return (
+      <AppealsView
         moduleToken={moduleToken}
         moduleId={moduleParam}
         attemptId={stage.attemptId}
@@ -357,6 +384,10 @@ export default function ProvasPanel({ onExamActiveChange }: ProvasPanelProps) {
                 setListMessage(null);
                 setStage({ kind: 'result', exam, attemptId });
               }}
+              onViewAppeals={(attemptId) => {
+                setListMessage(null);
+                setStage({ kind: 'appeals', exam, attemptId });
+              }}
             />
           ))}
         </ul>
@@ -389,6 +420,7 @@ function ExamCard({
   busy,
   onOpen,
   onViewResult,
+  onViewAppeals,
 }: {
   exam: ExamListItem;
   locale: string;
@@ -397,6 +429,7 @@ function ExamCard({
   busy: boolean;
   onOpen: () => void;
   onViewResult: (attemptId: number) => void;
+  onViewAppeals: (attemptId: number) => void;
 }) {
   const t = useTranslations('provas');
   const active = exam.active_attempt;
@@ -404,6 +437,9 @@ function ExamCard({
   const result = exam.result ?? null;
   // A finished attempt newer than the released one, still with the professor.
   const newerAwaiting = !!result && !!exam.awaiting_review;
+  // The professor replied to a contestation. Staff never see it (403 staff_preview).
+  const appeals = exam.appeals ?? null;
+  const repliedAppeals = !isStaff && appeals && appeals.answered > 0 ? appeals : null;
 
   let remainingMs: number | null = null;
   if (active?.deadline_at) {
@@ -478,6 +514,14 @@ function ExamCard({
         {t('viewCorrection')}
       </button>
     ) : null;
+  // Reply readable in the correction view only while that attempt's grade is released;
+  // when the correction is reopened, the appeals view loads the replies on their own.
+  const openReply = repliedAppeals
+    ? () =>
+        !repliedAppeals.reopened && result?.attempt_id === repliedAppeals.attempt_id
+          ? onViewResult(repliedAppeals.attempt_id)
+          : onViewAppeals(repliedAppeals.attempt_id)
+    : null;
 
   return (
     <li className="rounded-xl border border-border bg-card p-4">
@@ -495,6 +539,22 @@ function ExamCard({
         </p>
       )}
       {statusLine && <p className="mt-2 text-sm text-muted-foreground">{statusLine}</p>}
+      {repliedAppeals && openReply && (
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border border-primary/20 bg-primary/5 p-2.5">
+          <p className="flex min-w-0 flex-1 items-start gap-1.5 text-sm text-foreground">
+            <MessageSquareText className="mt-0.5 h-4 w-4 shrink-0 text-primary dark:text-[#c4b5fd]" aria-hidden="true" />
+            <span>{t(repliedAppeals.answered === 1 ? 'appealsAnsweredOne' : 'appealsAnsweredMany')}</span>
+          </p>
+          <button
+            type="button"
+            onClick={openReply}
+            aria-label={t('viewAppealReplyFor', { title: exam.title })}
+            className="shrink-0 rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium hover:bg-muted"
+          >
+            {t('viewAppealReply')}
+          </button>
+        </div>
+      )}
       {(action || resultAction) && (
         <div className="mt-3 flex flex-wrap gap-2">
           {action}

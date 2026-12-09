@@ -363,7 +363,7 @@ function SentNote({ text }: { text: string }) {
 }
 
 /** The student's appeals, oldest first, each with its status and the professor's reply when present. */
-function AppealList({ appeals }: { appeals: ExamGradeAppeal[] }) {
+export function AppealList({ appeals }: { appeals: ExamGradeAppeal[] }) {
   const t = useTranslations('provas');
   const { locale } = useI18n();
   const sorted = [...appeals].sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id - b.id);

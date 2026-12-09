@@ -18,7 +18,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "highlight.js": "^11.11.1",
-    "katex": "^0.16.38",
+    "katex": "^0.19.1",
     "lucide-react": "^0.525.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
@@ -37,6 +37,8 @@
   },
   "overrides": {
     "path-to-regexp": "^8.0.0",
-    "postcss-selector-parser": "^6.1.5"
+    "postcss-selector-parser": "^6.1.5",
+    "katex": "$katex",
+    "esbuild": "^0.28.1"
   }
 }
