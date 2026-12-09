@@ -32,6 +32,8 @@ export default function ConsentScreen({ exam, starting, error, onStart, onBack }
     t('consentRec.keyless'),
     t('consentRec.fullscreen'),
     t('consentRec.aiExtension'),
+    t('consentRec.concurrentSession'),
+    t('consentRec.resumed'),
   ];
   const notRecorded = [t('consentNot.camera'), t('consentNot.screen'), t('consentNot.clipboard'), t('consentNot.outside')];
 

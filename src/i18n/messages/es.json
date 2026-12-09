@@ -652,7 +652,9 @@
       "contextMenu": "Uso del botón derecho del ratón (queda bloqueado)",
       "keyless": "Textos grandes que aparecen de golpe, sin teclear",
       "fullscreen": "Salida de la pantalla completa",
-      "aiExtension": "Extensiones de IA conocidas instaladas en el navegador (solo el nombre)"
+      "aiExtension": "Extensiones de IA conocidas instaladas en el navegador (solo el nombre)",
+      "concurrentSession": "Si el examen se abre en otro dispositivo o pestaña al mismo tiempo",
+      "resumed": "Cuándo se reabre el examen (recargar la página o cambiar de dispositivo)"
     },
     "consentNotTitle": "Qué NO se registra",
     "consentNot": {

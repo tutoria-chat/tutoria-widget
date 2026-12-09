@@ -652,7 +652,9 @@
       "contextMenu": "Uso do botão direito do mouse (fica bloqueado)",
       "keyless": "Textos grandes que aparecem de uma vez, sem digitação",
       "fullscreen": "Saída da tela cheia",
-      "aiExtension": "Extensões de IA conhecidas instaladas no navegador (só o nome)"
+      "aiExtension": "Extensões de IA conhecidas instaladas no navegador (só o nome)",
+      "concurrentSession": "Se a prova for aberta em outro dispositivo ou aba ao mesmo tempo",
+      "resumed": "Quando a prova é reaberta (recarregar a página ou trocar de dispositivo)"
     },
     "consentNotTitle": "O que NÃO fica registrado",
     "consentNot": {

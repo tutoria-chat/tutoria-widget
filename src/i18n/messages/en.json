@@ -652,7 +652,9 @@
       "contextMenu": "Right-clicking (blocked)",
       "keyless": "Large chunks of text that appear at once without typing",
       "fullscreen": "Leaving fullscreen",
-      "aiExtension": "Known AI extensions installed in the browser (name only)"
+      "aiExtension": "Known AI extensions installed in the browser (name only)",
+      "concurrentSession": "If the exam is opened on another device or tab at the same time",
+      "resumed": "When the exam is reopened (reloading the page or switching devices)"
     },
     "consentNotTitle": "What is NOT recorded",
     "consentNot": {
