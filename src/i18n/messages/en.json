@@ -715,6 +715,10 @@
     "gradeAttempt": "attempt {n}",
     "viewCorrection": "View grading",
     "viewCorrectionFor": "View grading for {title}",
+    "appealsAnsweredOne": "Your teacher replied to your appeal",
+    "appealsAnsweredMany": "Your teacher replied to your appeals",
+    "viewAppealReply": "View reply",
+    "viewAppealReplyFor": "View your teacher's reply to the appeal on {title}",
     "result": {
       "title": "Grading",
       "loading": "Loading grading...",
@@ -755,6 +759,14 @@
         "tooMany": "You already have {max} appeals awaiting a reply. Wait for your teacher to answer before sending another.",
         "staffOnly": "Only students can appeal the grading."
       }
+    },
+    "appeals": {
+      "title": "Appeals",
+      "loading": "Loading appeals...",
+      "loadError": "Could not load the appeals.",
+      "unavailable": "These appeals are not available.",
+      "staffOnly": "Appeals are only shown to students.",
+      "reopened": "Your teacher reopened the grading of this exam. Your grade will show again once it is released."
     }
   },
   "staff": {

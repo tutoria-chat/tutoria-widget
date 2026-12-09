@@ -715,6 +715,10 @@
     "gradeAttempt": "intento {n}",
     "viewCorrection": "Ver corrección",
     "viewCorrectionFor": "Ver corrección del examen {title}",
+    "appealsAnsweredOne": "El profesor respondió a tu reclamación",
+    "appealsAnsweredMany": "El profesor respondió a tus reclamaciones",
+    "viewAppealReply": "Ver respuesta",
+    "viewAppealReplyFor": "Ver la respuesta del profesor a la reclamación del examen {title}",
     "result": {
       "title": "Corrección",
       "loading": "Cargando corrección...",
@@ -755,6 +759,14 @@
         "tooMany": "Ya tienes {max} reclamaciones esperando respuesta. Espera a que el profesor responda para enviar otra.",
         "staffOnly": "Solo los estudiantes pueden reclamar la corrección."
       }
+    },
+    "appeals": {
+      "title": "Reclamaciones",
+      "loading": "Cargando reclamaciones...",
+      "loadError": "No se pudieron cargar las reclamaciones.",
+      "unavailable": "Estas reclamaciones no están disponibles.",
+      "staffOnly": "Las reclamaciones solo se muestran a los estudiantes.",
+      "reopened": "El profesor reabrió la corrección de este examen. La nota volverá a aparecer cuando la publique de nuevo."
     }
   },
   "staff": {

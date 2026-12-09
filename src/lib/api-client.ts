@@ -508,6 +508,32 @@ export interface ExamListItem {
   result?: ExamReleasedResult | null;
   /** A finished attempt (newer than `result`, if any) whose grade isn't released yet. */
   awaiting_review?: boolean;
+  /** Contestations of the latest attempt that has any; null when there are none. */
+  appeals?: ExamAppealsSummary | null;
+}
+
+/** Per-exam contestation summary on the exam list. */
+export interface ExamAppealsSummary {
+  attempt_id: number;
+  total: number;
+  answered: number;
+  last_answered_at: string | null;
+  /**
+   * The professor reopened that correction: its grade is hidden right now, so `result`
+   * may be null or point to an older attempt. Read the replies via the appeals endpoint.
+   */
+  reopened: boolean;
+}
+
+/** The student's contestations of one attempt, available even while its correction is reopened. */
+export interface ExamAttemptAppeals {
+  exam_id: number;
+  exam_title: string;
+  attempt_id: number;
+  attempt_number: number;
+  /** False while the professor has the correction reopened (grade hidden). */
+  released: boolean;
+  appeals: ExamGradeAppeal[];
 }
 
 export interface ExamReleasedResult {
@@ -1986,6 +2012,18 @@ export class WidgetAPIClient {
   /** Released grade + feedback of one of the student's own attempts (no PIN). 403 staff_preview for staff. */
   async getExamAttemptResult(moduleToken: string, moduleId: number | undefined, attemptId: number): Promise<ExamAttemptResult> {
     return this.examJson(`/api/widget/exams/attempts/${attemptId}/result`, moduleToken, moduleId);
+  }
+
+  /**
+   * The student's contestations of one attempt with the professor's replies (works while the
+   * correction is reopened). 403 staff_preview for staff, 404 when the attempt has none or isn't theirs.
+   */
+  async getExamAttemptAppeals(
+    moduleToken: string,
+    moduleId: number | undefined,
+    attemptId: number,
+  ): Promise<ExamAttemptAppeals> {
+    return this.examJson(`/api/widget/exams/attempts/${attemptId}/appeals`, moduleToken, moduleId);
   }
 
   /**
