@@ -9,14 +9,12 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/node": "^10.0.6",
-    "@astrojs/react": "^5.0.4",
-    "@astrojs/vercel": "^10.0.5",
+    "@astrojs/react": "^7.1.9",
     "@radix-ui/react-slot": "^1.2.3",
-    "@tailwindcss/vite": "^4.1.11",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
-    "astro": "^6.1.9",
+    "astro": "^7.4.14",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "highlight.js": "^11.11.1",
@@ -27,16 +25,18 @@
     "react-markdown": "^10.1.0",
     "rehype-highlight": "^7.0.2",
     "rehype-katex": "^7.0.1",
+    "remark-gfm": "^4.0.1",
     "remark-math": "^6.0.0",
     "tailwind-merge": "^3.3.1",
     "tailwind-scrollbar": "^4.0.2",
-    "tailwindcss": "^4.1.11"
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "@tailwindcss/typography": "^0.5.16",
     "tw-animate-css": "^1.3.4"
   },
   "overrides": {
-    "path-to-regexp": "^8.0.0"
+    "path-to-regexp": "^8.0.0",
+    "postcss-selector-parser": "^6.1.5"
   }
 }
