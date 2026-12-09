@@ -664,6 +664,7 @@
       "outside": "Nada fuera de esta página, ni tus otras extensiones"
     },
     "consentHuman": "Estos registros son solo señales. Una persona lo revisa todo y nada genera sanciones automáticas.",
+    "consentAssistant": "Al corregir, tu profesor puede usar un asistente de IA para preparar comentarios en las respuestas abiertas. La nota siempre la decide tu profesor, y ves cuándo ayudó el asistente.",
     "consentFullscreen": "El examen se abre en pantalla completa cuando el navegador lo permite.",
     "consentAware": "Estoy de acuerdo",
     "consentStart": "Empezar examen",

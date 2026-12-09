@@ -664,6 +664,7 @@
       "outside": "Anything outside this page, including your other extensions"
     },
     "consentHuman": "These records are only signals. A person reviews everything, and nothing leads to an automatic penalty.",
+    "consentAssistant": "When correcting, your professor may use an AI assistant to prepare comments on open answers. Your professor always decides the grade, and you see when the assistant helped.",
     "consentFullscreen": "The exam opens in fullscreen when the browser allows it.",
     "consentAware": "I understand",
     "consentStart": "Start exam",

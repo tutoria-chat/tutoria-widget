@@ -106,6 +106,8 @@ export default function ConsentScreen({ exam, starting, error, onStart, onBack }
             ))}
           </ul>
           <p className="mt-4 rounded-lg bg-background/70 p-3 text-sm text-muted-foreground">{t('consentHuman')}</p>
+          {/* Transparency before the exam (CNE/CP 1/2026): the assistant may help prepare the correction. */}
+          <p className="mt-2 text-xs text-muted-foreground">{t('consentAssistant')}</p>
           <p className="mt-2 text-xs text-muted-foreground">{t('consentFullscreen')}</p>
         </div>
 
