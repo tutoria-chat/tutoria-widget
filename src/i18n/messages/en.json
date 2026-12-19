@@ -376,7 +376,12 @@
     "errorRateLimit": "Too many questions! Wait a moment and try again.",
     "errorSession": "Your session expired. Reload the page and verify your student ID.",
     "errorExamInProgress": "During the exam, the tutor is paused. It's back as soon as you submit the exam.",
-    "errorStaffTestLimit": "You have used this month's 100 test-mode messages. The professor agent is still available."
+    "errorStaffTestLimit": "You have used this month's 100 test-mode messages. The professor agent is still available.",
+    "errorDailyLimit": "You have reached today's message limit. Come back tomorrow!",
+    "errorMonthlyLimit": "You have used this month's {limit} messages. They come back on {date}.",
+    "errorMonthlyLimitNoDate": "You have used this month's messages. They come back at the start of next month.",
+    "errorInstitutionMonthlyLimit": "Your institution has used all of this month's tutor messages. They come back on {date}.",
+    "errorInstitutionMonthlyLimitNoDate": "Your institution has used all of this month's tutor messages. They come back at the start of next month."
   },
   "quizzes": {
     "title": "Practice Quizzes",

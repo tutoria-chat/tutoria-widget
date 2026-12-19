@@ -156,6 +156,12 @@ export async function robustFetch(
 
       // Check if we should retry based on status
       lastStatus = response.status;
+      if (response.status === 429) {
+        // A coded 429 is a quota (daily/monthly message limit, staff test limit):
+        // retrying cannot help, hand it back at once.
+        const body = await response.clone().text().catch(() => '');
+        if (/"code"\s*:/.test(body)) return response;
+      }
       if (!isRetryable(null, response.status) || attempt === maxRetries) {
         // Non-retryable status, or retries exhausted: hand the response back so
         // callers can read the body (e.g. localized 429 quota messages).
@@ -659,6 +665,41 @@ export function isExamInProgressError(error: unknown): boolean {
   return message.includes('exam_in_progress') || /\b423\b/.test(message);
 }
 
+/**
+ * The institution's chat limits (429 with a code in the body): `daily_limit` (per
+ * student per day) or `monthly_message_limit` (per student, or the institution's shared
+ * monthly pool when scope is "institution"). Retrying cannot help, so they are never retried.
+ */
+export class ChatLimitError extends Error {
+  constructor(
+    public code: 'daily_limit' | 'monthly_message_limit',
+    public scope?: 'student' | 'institution',
+    public limit?: number,
+    public renewsAt?: string,
+  ) {
+    super(`CHAT_LIMIT:${code}`);
+    this.name = 'ChatLimitError';
+  }
+}
+
+export function chatLimitFromBody(text: string): ChatLimitError | null {
+  try {
+    const body = JSON.parse(text);
+    const d = body?.detail ?? body;
+    if (d?.code === 'daily_limit' || d?.code === 'monthly_message_limit') {
+      return new ChatLimitError(
+        d.code,
+        d.scope === 'institution' ? 'institution' : d.code === 'monthly_message_limit' ? 'student' : undefined,
+        typeof d.limit === 'number' ? d.limit : undefined,
+        typeof d.renews_at === 'string' ? d.renews_at : undefined,
+      );
+    }
+  } catch {
+    /* not JSON */
+  }
+  return null;
+}
+
 export class WidgetAPIClient {
   private baseUrl: string;
   private sessionToken: string | null = null;
@@ -1156,6 +1197,8 @@ export class WidgetAPIClient {
           throw new Error(`Verification expired: ${errorText}`);
         }
         if (response.status === 429) {
+          const limitError = chatLimitFromBody(errorText);
+          if (limitError) throw limitError;
           if (errorText.includes('staff_test_limit')) throw new Error('STAFF_TEST_LIMIT');
           throw new Error('Too many requests. Please wait a moment and try again.');
         }
@@ -1242,6 +1285,8 @@ export class WidgetAPIClient {
           throw new Error(`Verification expired: ${errorText}`);
         }
         if (response.status === 429) {
+          const limitError = chatLimitFromBody(errorText);
+          if (limitError) throw limitError;
           if (errorText.includes('staff_test_limit')) throw new Error('STAFF_TEST_LIMIT');
           throw new Error('Too many requests. Please wait a moment and try again.');
         }

@@ -13,7 +13,7 @@ import rehypeHighlight from 'rehype-highlight';
 import { Check, History, Loader2, Mic, SendHorizontal, SlidersHorizontal, Sparkles, Square, SquarePen, Volume2, X } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Textarea } from '../../components/ui/textarea';
-import { apiClient, isExamInProgressError } from '../../lib/api-client';
+import { apiClient, ChatLimitError, isExamInProgressError } from '../../lib/api-client';
 import { useApp } from '../../app/AppContext';
 import { useResponsive } from '../../app/ResponsiveContext';
 import { useI18n, useTranslations } from '../../i18n';
@@ -281,6 +281,8 @@ export default function ChatPanel({ streaming, onOpenLearningSettings }: ChatPan
       if (isExamInProgressError(err)) {
         // 423: a Prova is running for this student — the tutor is paused.
         friendly = t('errorExamInProgress');
+      } else if (err instanceof ChatLimitError) {
+        friendly = chatLimitMessage(err);
       } else if (message.includes('SESSION_EXPIRED') || message.includes('401')) {
         friendly = t('errorSession');
         endSession();
@@ -305,6 +307,24 @@ export default function ChatPanel({ streaming, onOpenLearningSettings }: ChatPan
         window.dispatchEvent(new Event('tutoria:chat-sent')); // staff test-mode counter
       } catch { /* SSR */ }
     }
+  };
+
+  /** Localized text for the institution's daily / monthly message limits. */
+  const chatLimitMessage = (err: ChatLimitError): string => {
+    if (err.code === 'daily_limit') return t('errorDailyLimit');
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(err.renewsAt ?? '');
+    const localeTag = ({ 'pt-br': 'pt-BR', en: 'en-US', es: 'es-ES' } as const)[locale] ?? 'pt-BR';
+    const date = match
+      ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])).toLocaleDateString(localeTag, {
+          day: 'numeric',
+          month: 'long',
+        })
+      : null;
+    if (err.scope === 'institution') {
+      return date ? t('errorInstitutionMonthlyLimit', { date }) : t('errorInstitutionMonthlyLimitNoDate');
+    }
+    if (date && err.limit) return t('errorMonthlyLimit', { limit: err.limit, date });
+    return t('errorMonthlyLimitNoDate');
   };
 
   const openHistory = async () => {
