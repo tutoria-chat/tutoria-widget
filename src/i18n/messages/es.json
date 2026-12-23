@@ -376,7 +376,12 @@
     "errorRateLimit": "¡Demasiadas preguntas! Espera un momento e inténtalo de nuevo.",
     "errorSession": "Tu sesión expiró. Recarga la página y verifica tu matrícula.",
     "errorExamInProgress": "Durante el examen, el tutor queda en pausa. Vuelve en cuanto envíes el examen.",
-    "errorStaffTestLimit": "Usaste los 100 mensajes del modo prueba de este mes. El agente del profesor sigue disponible."
+    "errorStaffTestLimit": "Usaste los 100 mensajes del modo prueba de este mes. El agente del profesor sigue disponible.",
+    "errorDailyLimit": "Alcanzaste el límite de mensajes de hoy. ¡Vuelve mañana!",
+    "errorMonthlyLimit": "Usaste los {limit} mensajes de este mes. Vuelven el {date}.",
+    "errorMonthlyLimitNoDate": "Usaste los mensajes de este mes. Vuelven a inicios del próximo mes.",
+    "errorInstitutionMonthlyLimit": "Tu institución usó todos los mensajes del tutor de este mes. Vuelven el {date}.",
+    "errorInstitutionMonthlyLimitNoDate": "Tu institución usó todos los mensajes del tutor de este mes. Vuelven a inicios del próximo mes."
   },
   "quizzes": {
     "title": "Quizzes de Práctica",
